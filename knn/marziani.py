@@ -68,7 +68,7 @@ X_train, X_test, y_train, y_test = train_test_split(
     y,
     test_size = 0.20,
     random_state = 42,
-    stratifi = y
+    stratify = y
 )
 
 print(f"Campioni di addestramento: {X_train.shape[0]}")
@@ -97,20 +97,54 @@ knn.fit(X_train_scaled, y_train)
 
 y_pred = knn.predict(X_test_scaled)
 
-acc = accuracy_score(X_test_scaled)
+acc = accuracy_score(y_test, y_pred)
 cm = confusion_matrix(y_test, y_pred)
 cr = classification_report(y_test, y_pred)
 
-print(f"Accuracy score: {acc * 100:.2f}%")
+print(f"\nAccuracy score: {np.round(acc * 100, 2)}%")
+
+print("\n===== Matrice di confusione =====")
 print(pd.DataFrame(
     cm, 
     index = ['Reale: Robby', 'Reale: Simmy'],
     columns = ['Predetto: Robby', 'Predetto: Simmy']
 ))
 
-print(f"Report di classificazione: {cr}")
+print(f"\n===== Report di classificazione =====")
+print(cr)
+
+#Controllo dell'overfitting
+
+scores = cross_val_score(
+    knn, 
+    scaler.fit_transform(X), 
+    y, 
+    cv = 5
+)
+
+print(f"Accuracy medie nei 5 fold: {np.round(scores * 100, 2)}%")
+print(
+    "Accuracy medie complessiva CV: ",
+    np.round(scores.mean() * 100, 2), "% ",
+    "(+/- ", np.round(scores.std() * 100, 2), ")"
+)
 
 
+#Classificazione di nuovi marziani
+
+nuovi_marziani = pd.DataFrame(
+    [[18.5, 3.6, 85.0, 24.0],
+    [33.0,4.5, 70.0, 25.0]],
+    columns = X.columns
+)
+
+nuovi_marziani_scaled = scaler.transform(nuovi_marziani)
+
+predizioni = knn.predict(nuovi_marziani_scaled)
+probabilita = knn.predict_proba(nuovi_marziani_scaled)
+
+for i in range(len(nuovi_marziani)):
+    print(f"Marziano")
 
 
 
