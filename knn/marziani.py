@@ -8,13 +8,22 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
-nome_file = './marziani.csv'
-df = pd.read_csv(nome_file)
+import pandas as pd
+from pathlib import Path
+
+file_path = Path(__file__).parent / "marziani.csv"
+
+#Caricamento del dataset
+
+#nome_file = './marziani.csv'
+df = pd.read_csv(file_path)
 
 print(f"Dimensione del dataset: {df.shape[0]} righe x {df.shape[1]} colonne")
 print("Prime 5 righe")
 print(df.head())
 print()
+
+#Prepocessing e data cleaning
 
 print("Valori NaN: ")
 print(df.isnull().sum())
@@ -27,6 +36,8 @@ print("Valori NaN: ")
 print(df.isnull().sum())
 print()
 
+#Generazione del grafico: altezza vs larghezza
+
 plt.figure(figsize = (9, 6))
 sns.scatterplot(
     data = df,
@@ -38,14 +49,19 @@ sns.scatterplot(
     s = 70,
     alpha = 0.8
 )
+plt.title('Esplorazione feature: altezza vs larghezza per specie')
 plt.xlabel('Altezza (cm)')
 plt.xlabel('Larghezza (cm)')
 plt.grid(True, linestyle = '--', alpha = 0.5)
 
 plt.show()
 
+#Separazione feature (X) target (y)
+
 X = df[['n_arti', 'peso', 'altezza', 'larghezza']]
 y = df['specie']
+
+#80% training, 20% test
 
 X_train, X_test, y_train, y_test = train_test_split(
     X,
@@ -58,9 +74,16 @@ X_train, X_test, y_train, y_test = train_test_split(
 print(f"Campioni di addestramento: {X_train.shape[0]}")
 print(f"Campioni di test: {X_test.shape[0]}")
 
+#Normalizzazione (feature scaling) delle feature (X)
+
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
+
+#Inizializzazione del KNN
+
+#k dispari: per evitare parità nelle votazioni
+#p = 2: distanza euclidea
 
 knn = KNeighborsClassifier(
     n_neighbors = 5,
@@ -70,7 +93,24 @@ knn = KNeighborsClassifier(
 
 knn.fit(X_train_scaled, y_train)
 
-y.pred = 
+#Valutazione delel prestazioni sul test set
+
+y_pred = knn.predict(X_test_scaled)
+
+acc = accuracy_score(X_test_scaled)
+cm = confusion_matrix(y_test, y_pred)
+cr = classification_report(y_test, y_pred)
+
+print(f"Accuracy score: {acc * 100:.2f}%")
+print(pd.DataFrame(
+    cm, 
+    index = ['Reale: Robby', 'Reale: Simmy'],
+    columns = ['Predetto: Robby', 'Predetto: Simmy']
+))
+
+print(f"Report di classificazione: {cr}")
+
+
 
 
 
