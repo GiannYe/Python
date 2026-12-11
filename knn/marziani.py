@@ -144,7 +144,10 @@ predizioni = knn.predict(nuovi_marziani_scaled)
 probabilita = knn.predict_proba(nuovi_marziani_scaled)
 
 for i in range(len(nuovi_marziani)):
-    print(f"Marziano")
+    print(f"\nMarziano #{i + 1} -> Feature: {dict(nuovi_marziani.iloc[i])}")
+    print(f"\nSpecie Predetta: {predizioni[i]}")
+    print(f"Probabilita' (Robby vs Simmy): {np.round(probabilita[i] * 100, 1)}%")
+
 
 
 
